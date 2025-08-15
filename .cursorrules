@@ -1,0 +1,7 @@
+# Sentient coding rules
+- Python 3.11 + FastAPI; React/TypeScript for web.
+- Write tests for new code (pytest).
+- Do not change /v1 API contracts.
+- Use Pydantic models with type hints.
+- Update docs/API.md if endpoints change.
+- Never include secrets; use .env.example.
