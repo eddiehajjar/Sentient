@@ -11,11 +11,17 @@ jobs:
     defaults:
       run:
         working-directory: services/ingest
+    env:
+      PYTHONUNBUFFERED: "1"
+      # Make sure the tests can import `app.*`
+      PYTHONPATH: ${{ github.workspace }}/services/ingest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m venv .venv
-      - run: . .venv/bin/activate && pip install -r requirements.txt && pip install pytest
-      - run: . .venv/bin/activate && pytest -q
+      # Lightweight CI: no venv needed on ephemeral runners
+      - run: python -V && pip -V
+      - run: pip install -r requirements.txt pytest
+      - run: python -c "import fastapi; import sys; print('fastapi', fastapi.__version__); print('py', sys.version)"
+      - run: python -m pytest -q
