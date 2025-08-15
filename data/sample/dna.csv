@@ -1,0 +1,3 @@
+person_id,timestamp,signal_type,value,unit,source,provenance,notes
+U001,2025-01-01T00:00:00Z,PRS_STRESS_REACTIVITY,0.72,zscore,1000G_sim,sim_v1,static
+U001,2025-01-01T00:00:00Z,PRS_SLEEP_NEED,0.35,zscore,1000G_sim,sim_v1,static
