@@ -41,3 +41,4 @@ scripts/                   # Local utilities (e.g., simulate_fusion.py)
 ## Contribution
 - See `docs/CONTRIBUTING.md` and PR template.
 - Run `pre-commit install` after creating your venv (formatting & lint on commit).
+- Solo setup
