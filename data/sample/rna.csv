@@ -1,0 +1,2 @@
+person_id,timestamp,signal_type,value,unit,source,provenance,notes
+U001,2025-08-14T08:00:00Z,RNA_INFLAMMATION_SCORE,0.28,zscore,GTEx_sim,sim_v1,daily

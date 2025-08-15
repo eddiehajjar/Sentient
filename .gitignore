@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.DS_Store
+
+# Node/JS
+node_modules/
+.next/
+dist/
+build/
+
+# Misc
+*.log
+.idea/
+.vscode/
+*.sqlite
+*.db
