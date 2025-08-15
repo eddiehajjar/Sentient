@@ -1,0 +1,21 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [ dev ]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+      - run: source .venv/bin/activate && python -c "import sys; print(sys.version)"
+      - run: source .venv/bin/activate && python -m pip install pytest
+      - run: source .venv/bin/activate && pytest -q

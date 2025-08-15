@@ -1,0 +1,5 @@
+person_id,timestamp,signal_type,value,unit,source,provenance,notes
+U001,2025-08-13T22:00:00Z,HRV_RMSSD,48,ms,WHOOP,whoop_v2,night
+U001,2025-08-13T22:00:00Z,SLEEP_EFFICIENCY,0.85,ratio,WHOOP,whoop_v2,night
+U001,2025-08-14T08:00:00Z,RESTING_HR,56,bpm,WHOOP,whoop_v2,morning
+U001,2025-08-14T12:00:00Z,SKIN_TEMP,34.3,degC,AppleHealth,healthkit,day
