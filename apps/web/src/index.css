@@ -1,0 +1,556 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Design tokens */
+  --holo-base: #00e5a8;
+  --holo-bright: #00ffa6;
+  --amber: #ffcc00;
+  --red: #ff3b30;
+  --green: #00e676;
+}
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+/* App Layout */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status Bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: rgba(0, 0, 0, 0.8);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.875rem;
+}
+
+.status-indicator {
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.status-ok {
+  color: var(--green);
+  background: rgba(0, 230, 118, 0.1);
+}
+
+.status-bad {
+  color: var(--red);
+  background: rgba(255, 59, 48, 0.1);
+}
+
+.status-info {
+  color: rgba(255, 255, 255, 0.6);
+  font-family: monospace;
+  font-size: 0.75rem;
+}
+
+/* Error Banner */
+.error-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 59, 48, 0.1);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  color: var(--red);
+  font-size: 0.875rem;
+}
+
+.retry-btn-small {
+  background: var(--red);
+  color: white;
+  border: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.retry-btn-small:hover {
+  background: #e63946;
+}
+
+/* Error Boundary */
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #242424;
+  color: white;
+  padding: 2rem;
+}
+
+.error-boundary-content {
+  max-width: 500px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 2rem;
+}
+
+.error-boundary-content h2 {
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.error-boundary-content ul {
+  text-align: left;
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+}
+
+.error-boundary-content li {
+  margin: 0.5rem 0;
+}
+
+.error-details {
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.error-details summary {
+  cursor: pointer;
+  color: var(--holo-bright);
+  margin-bottom: 0.5rem;
+}
+
+.error-details pre {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  overflow-x: auto;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.retry-btn {
+  background: var(--holo-base);
+  color: #000;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 1rem;
+}
+
+.retry-btn:hover {
+  background: var(--holo-bright);
+  transform: translateY(-1px);
+}
+
+.app-header {
+  padding: 1rem 2rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.app-header h1 {
+  margin: 0 0 1rem 0;
+  font-size: 2rem;
+  color: var(--holo-bright);
+}
+
+.controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.control-group label {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.control-group input {
+  padding: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 0.875rem;
+}
+
+.control-group input:focus {
+  outline: none;
+  border-color: var(--holo-bright);
+  box-shadow: 0 0 0 2px rgba(0, 255, 166, 0.2);
+}
+
+.refresh-btn {
+  background: var(--holo-base);
+  color: #000;
+  border: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.refresh-btn:hover {
+  background: var(--holo-bright);
+  transform: translateY(-1px);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.app-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+  .app-main {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* Body Map */
+.body-map {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.hologram-body {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  filter: drop-shadow(0 0 20px rgba(0, 255, 166, 0.3));
+}
+
+/* Hologram silhouette */
+.silhouette {
+  fill: url(#holoGrad);
+  opacity: 0.75;
+  filter: drop-shadow(0 0 6px var(--holo-bright));
+  transition: opacity 200ms ease;
+  position: relative;
+}
+
+/* Scanlines effect */
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: sweep 6s linear infinite;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateY(-10%);
+  }
+  to {
+    transform: translateY(10%);
+  }
+}
+
+/* Organ color states */
+.organ {
+  transition: fill 220ms ease, opacity 220ms ease;
+}
+
+.organ--green {
+  fill: var(--green);
+  opacity: 0.6;
+}
+
+.organ--amber {
+  fill: var(--amber);
+  opacity: 0.7;
+}
+
+.organ--red {
+  fill: var(--red);
+  opacity: 0.8;
+}
+
+.organ--active {
+  opacity: 1;
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+/* Hotspots */
+.hotspot {
+  fill: transparent;
+  stroke: var(--holo-bright);
+  stroke-width: 2;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hotspot:hover {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px var(--holo-bright));
+}
+
+.hotspot:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 8px var(--holo-bright));
+}
+
+/* Pulse animation for stress */
+.pulse {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    stroke-width: 2;
+    opacity: 0.9;
+  }
+  70% {
+    stroke-width: 6;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-width: 2;
+    opacity: 0;
+  }
+}
+
+/* Insight Card */
+.insight-section {
+  display: flex;
+  justify-content: center;
+}
+
+.insight-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 500px;
+  backdrop-filter: blur(10px);
+}
+
+.insight-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.organ-name {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--holo-bright);
+}
+
+/* Band pills */
+.band {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.band--green {
+  background: rgba(0, 230, 118, 0.15);
+  color: var(--green);
+}
+
+.band--amber {
+  background: rgba(255, 204, 0, 0.15);
+  color: var(--amber);
+}
+
+.band--red {
+  background: rgba(255, 59, 48, 0.15);
+  color: var(--red);
+}
+
+/* Score section */
+.score-section {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.score {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--holo-bright);
+  line-height: 1;
+}
+
+.score-label {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 0.5rem;
+}
+
+/* Action section */
+.action-section {
+  margin-bottom: 2rem;
+}
+
+.action-section h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.action {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--holo-bright);
+}
+
+/* Drivers section */
+.drivers-section {
+  margin-bottom: 2rem;
+}
+
+.drivers-section h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.drivers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.driver-chip {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Why section */
+.why-section h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.why {
+  margin: 0;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Loading and error states */
+.loading,
+.error,
+.no-selection {
+  text-align: center;
+  padding: 2rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.error {
+  color: var(--red);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
