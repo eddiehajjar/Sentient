@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Organ, Insight, getAllInsights, API_BASE, checkApiHealth } from './lib/api';
+import type { Organ, Insight } from './lib/api';
+import { getAllInsights, checkApiHealth, getBatchInsights } from './lib/api';
+import { StatusBar } from './components/StatusBar';
+import { Controls } from './components/Controls';
 import { BodyMap } from './components/BodyMap';
 import { InsightCard } from './components/InsightCard';
+import { Timeline } from './components/Timeline';
 import './App.css';
 
 function App() {
@@ -20,8 +24,10 @@ function App() {
   const [loadingAll, setLoadingAll] = useState(false);
   const [errorAll, setErrorAll] = useState<string | null>(null);
   const [apiStatus, setApiStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
+  const [timelineDays, setTimelineDays] = useState<Array<{date: string; band: 'green'|'amber'|'red'|null}>>([]);
+  const [loadingTimeline, setLoadingTimeline] = useState(false);
 
-  // Check API health on mount and when API_BASE changes
+  // Check API health on mount and every 30 seconds
   useEffect(() => {
     const checkHealth = async () => {
       setApiStatus('checking');
@@ -35,7 +41,11 @@ function App() {
     };
 
     checkHealth();
-  }, [API_BASE]);
+    
+    // Set up interval for health checks
+    const interval = setInterval(checkHealth, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const fetchInsights = async () => {
     setLoadingAll(true);
@@ -44,39 +54,41 @@ function App() {
       const results = await getAllInsights(personId, date);
       setInsights(results);
     } catch (error) {
-      console.error('[Sentient] Failed to fetch insights:', error);
-      setErrorAll(error instanceof Error ? error.message : 'Failed to fetch insights');
+      const errorMessage = error instanceof Error ? error.message : 'Failed to fetch insights';
+      const base = import.meta.env.VITE_API_BASE;
+      console.warn(`${base}/v1/insights/all`, errorMessage);
+      setErrorAll(errorMessage);
       
       // Set fallback insights even on error
       setInsights({
         heart: {
           organ: 'heart',
-          score: NaN,
-          band: 'amber',
+          score: null,
+          band: null,
           drivers: ['Error fetching heart insight'],
           action: 'Check connection',
           why: 'Failed to load heart data'
         },
         brain: {
           organ: 'brain',
-          score: NaN,
-          band: 'amber',
+          score: null,
+          band: null,
           drivers: ['Error fetching brain insight'],
           action: 'Check connection',
           why: 'Failed to load brain data'
         },
         gut: {
           organ: 'gut',
-          score: NaN,
-          band: 'amber',
+          score: null,
+          band: null,
           drivers: ['Error fetching gut insight'],
           action: 'Check connection',
           why: 'Failed to load gut data'
         },
         muscle: {
           organ: 'muscle',
-          score: NaN,
-          band: 'amber',
+          score: null,
+          band: null,
           drivers: ['Error fetching muscle insight'],
           action: 'Check connection',
           why: 'Failed to load muscle data'
@@ -91,6 +103,47 @@ function App() {
     fetchInsights();
   }, [personId, date]);
 
+  // Fetch timeline data
+  useEffect(() => {
+    const fetchTimeline = async () => {
+      setLoadingTimeline(true);
+      try {
+        const endDate = new Date(date);
+        const startDate = new Date(endDate);
+        startDate.setDate(endDate.getDate() - 13); // 14 days total
+        
+        const batchData = await getBatchInsights(
+          personId, 
+          startDate.toISOString().split('T')[0], 
+          endDate.toISOString().split('T')[0]
+        );
+        
+        const days = batchData.map(day => {
+          const organs = [day.heart, day.brain, day.gut, day.muscle];
+          const bands = organs.map(org => org?.band).filter(Boolean) as ('green'|'amber'|'red')[];
+          
+          let worstBand: 'green'|'amber'|'red'|null = null;
+          if (bands.includes('red')) worstBand = 'red';
+          else if (bands.includes('amber')) worstBand = 'amber';
+          else if (bands.includes('green')) worstBand = 'green';
+          
+          return { date: day.date, band: worstBand };
+        });
+        
+        setTimelineDays(days);
+      } catch (error) {
+        console.warn('Failed to fetch timeline data:', error);
+        setTimelineDays([]);
+      } finally {
+        setLoadingTimeline(false);
+      }
+    };
+
+    if (apiStatus === 'connected') {
+      fetchTimeline();
+    }
+  }, [personId, date, apiStatus]);
+
   // Auto-select worst organ if none selected
   useEffect(() => {
     if (!selectedOrgan && !loadingAll) {
@@ -101,7 +154,7 @@ function App() {
 
       for (const organ of organs) {
         const insight = insights[organ];
-        if (insight && !isNaN(insight.score)) {
+        if (insight && typeof insight.score === 'number' && Number.isFinite(insight.score) && insight.band) {
           const bandPriority = insight.band === 'red' ? 2 : insight.band === 'amber' ? 1 : 0;
           if (bandPriority > worstBandPriority || 
               (bandPriority === worstBandPriority && insight.score < worstScore)) {
@@ -122,64 +175,45 @@ function App() {
     setSelectedOrgan(organ);
   };
 
+  const handleDateSelect = (newDate: string) => {
+    setDate(newDate);
+  };
+
   const selectedInsight = selectedOrgan ? insights[selectedOrgan] : undefined;
 
   return (
     <div className="app">
-      {/* Status Bar */}
-      <div className="status-bar">
-        <div className={`status-indicator ${apiStatus === 'connected' ? 'status-ok' : 'status-bad'}`}>
-          API: {apiStatus === 'checking' ? 'Checking...' : apiStatus === 'connected' ? 'Connected' : 'Offline'}
-        </div>
-        <div className="status-info">
-          {API_BASE}
-        </div>
-      </div>
-
-      <header className="app-header">
-        <h1>Sentient Health Monitor</h1>
-        <div className="controls">
-          <div className="control-group">
-            <label htmlFor="personId">Person ID:</label>
-            <input
-              id="personId"
-              type="text"
-              value={personId}
-              onChange={(e) => setPersonId(e.target.value)}
-              placeholder="Enter person ID"
+      <StatusBar online={apiStatus === 'connected'} />
+      
+      <div className="main-grid">
+        <div>
+          <Controls
+            personId={personId}
+            date={date}
+            onPerson={setPersonId}
+            onDate={setDate}
+            onRefresh={fetchInsights}
+          />
+          
+          {!loadingTimeline && timelineDays.length > 0 && (
+            <Timeline
+              days={timelineDays}
+              selected={date}
+              onSelect={handleDateSelect}
             />
-          </div>
-          <div className="control-group">
-            <label htmlFor="date">Date:</label>
-            <input
-              id="date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </div>
-          <button 
-            onClick={fetchInsights}
-            disabled={loadingAll}
-            className="refresh-btn"
-          >
-            {loadingAll ? 'Loading...' : 'Refresh'}
-          </button>
+          )}
         </div>
-      </header>
-
-      <main className="app-main">
-        {/* Non-blocking error display */}
-        {errorAll && (
-          <div className="error-banner">
-            <span>⚠️ {errorAll}</span>
-            <button onClick={fetchInsights} className="retry-btn-small">
-              Retry
-            </button>
-          </div>
-        )}
-
-        <div className="body-section">
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {errorAll && (
+            <div className="error-banner">
+              <span>⚠️ {errorAll}</span>
+              <button onClick={fetchInsights} className="retry-btn-small">
+                Retry
+              </button>
+            </div>
+          )}
+          
           <BodyMap
             personId={personId}
             date={date}
@@ -189,15 +223,13 @@ function App() {
           />
         </div>
         
-        <div className="insight-section">
-          <InsightCard
-            insight={selectedInsight}
-            organ={selectedOrgan}
-            loading={loadingAll}
-            error={errorAll}
-          />
-        </div>
-      </main>
+        <InsightCard
+          insight={selectedInsight}
+          organ={selectedOrgan}
+          loading={loadingAll}
+          error={errorAll}
+        />
+      </div>
     </div>
   );
 }

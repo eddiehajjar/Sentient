@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary";
 import DebugHarness from "./DebugHarness";
 import "./index.css";

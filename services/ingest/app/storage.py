@@ -13,3 +13,17 @@ def iter_ingest_rows():
             line = line.strip()
             if line:
                 yield json.loads(line)
+
+def load_points_for_day(person_id: str, date):
+    """Load all data points for a specific person and date."""
+    from datetime import datetime, timezone
+    points = []
+    for row in iter_ingest_rows():
+        if row.get("person_id") == person_id:
+            try:
+                ts = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
+                if ts.date() == date:
+                    points.append(row)
+            except (ValueError, KeyError):
+                continue
+    return points
