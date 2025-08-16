@@ -1,4 +1,4 @@
-import { Organ, Insight } from '../lib/api';
+import type { Organ, Insight } from '../lib/api';
 
 interface BodyMapProps {
   personId: string;
@@ -8,7 +8,26 @@ interface BodyMapProps {
   onSelect: (organ: Organ) => void;
 }
 
-export function BodyMap({ insights, selected, onSelect }: BodyMapProps) {
+export function BodyMap({ personId, date, insights, selected, onSelect }: BodyMapProps) {
+  const getOrganClass = (organ: Organ) => {
+    const insight = insights[organ];
+    if (!insight || !insight.band) return 'organ--amber';
+    return `organ--${insight.band}`;
+  };
+
+  const getHotspotClass = (organ: Organ) => {
+    const insight = insights[organ];
+    const baseClass = 'hotspot';
+    const organClass = getOrganClass(organ);
+    const activeClass = selected === organ ? 'organ--active' : '';
+    const pulseClass = insight?.band === 'amber' || insight?.band === 'red' ? 'pulse' : '';
+    return `${baseClass} ${organClass} ${activeClass} ${pulseClass}`.trim();
+  };
+
+  const handleOrganClick = (organ: Organ) => {
+    onSelect(organ);
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent, organ: Organ) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -16,135 +35,106 @@ export function BodyMap({ insights, selected, onSelect }: BodyMapProps) {
     }
   };
 
-  const getOrganClass = (organ: Organ) => {
-    const insight = insights[organ];
-    if (!insight) return 'organ--green';
-    
-    const baseClass = `organ--${insight.band}`;
-    const activeClass = selected === organ ? ' organ--active' : '';
-    const pulseClass = (insight.band === 'red' || insight.band === 'amber') ? ' pulse' : '';
-    
-    return baseClass + activeClass + pulseClass;
-  };
-
   return (
-    <div className="body-map">
-      <svg
-        viewBox="0 0 360 720"
-        className="hologram-body"
-        aria-label="Human body hologram with organ stress indicators"
-      >
-        <defs>
-          <linearGradient id="holoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#00e5a8" />
-            <stop offset="100%" stopColor="#00ffa6" />
-          </linearGradient>
-          <filter id="glow">
-            <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#00ffa6" floodOpacity="0.6" />
-          </filter>
-        </defs>
-
-        {/* Hologram silhouette */}
-        <g className="silhouette scanlines">
-          {/* Head */}
-          <ellipse cx="180" cy="75" rx="35" ry="40" />
-          
-          {/* Torso */}
-          <path d="M 145 115 Q 145 200 145 300 Q 145 400 145 450 L 215 450 Q 215 400 215 300 Q 215 200 215 115 Z" />
-          
-          {/* Arms */}
-          <path d="M 145 140 Q 120 160 100 200 Q 80 240 85 280 Q 90 320 110 350" strokeWidth="8" fill="none" />
-          <path d="M 215 140 Q 240 160 260 200 Q 280 240 275 280 Q 270 320 250 350" strokeWidth="8" fill="none" />
-          
-          {/* Legs */}
-          <path d="M 145 450 L 130 550 L 120 650" strokeWidth="10" fill="none" />
-          <path d="M 215 450 L 230 550 L 240 650" strokeWidth="10" fill="none" />
-        </g>
-
-        {/* Organ regions */}
-        <circle
-          cx="180"
-          cy="75"
-          r="22"
-          className={`organ ${getOrganClass('brain')}`}
-          aria-hidden="true"
-        />
-        
-        <circle
-          cx="180"
-          cy="200"
-          r="16"
-          className={`organ ${getOrganClass('heart')}`}
-          aria-hidden="true"
-        />
-        
-        <ellipse
-          cx="180"
-          cy="265"
-          rx="22"
-          ry="18"
-          className={`organ ${getOrganClass('gut')}`}
-          aria-hidden="true"
-        />
-        
-        <circle
-          cx="115"
-          cy="215"
-          r="16"
-          className={`organ ${getOrganClass('muscle')}`}
-          aria-hidden="true"
-        />
-
-        {/* Interactive hotspots */}
-        <circle
-          cx="180"
-          cy="75"
-          r="25"
-          className="hotspot"
-          role="button"
-          tabIndex={0}
-          aria-label="Brain - Click to view insights"
-          onClick={() => onSelect('brain')}
-          onKeyDown={(e) => handleKeyDown(e, 'brain')}
-        />
-        
-        <circle
-          cx="180"
-          cy="200"
-          r="20"
-          className="hotspot"
-          role="button"
-          tabIndex={0}
-          aria-label="Heart - Click to view insights"
-          onClick={() => onSelect('heart')}
-          onKeyDown={(e) => handleKeyDown(e, 'heart')}
-        />
-        
-        <ellipse
-          cx="180"
-          cy="265"
-          rx="25"
-          ry="20"
-          className="hotspot"
-          role="button"
-          tabIndex={0}
-          aria-label="Gut - Click to view insights"
-          onClick={() => onSelect('gut')}
-          onKeyDown={(e) => handleKeyDown(e, 'gut')}
-        />
-        
-        <circle
-          cx="115"
-          cy="215"
-          r="20"
-          className="hotspot"
-          role="button"
-          tabIndex={0}
-          aria-label="Muscle - Click to view insights"
-          onClick={() => onSelect('muscle')}
-          onKeyDown={(e) => handleKeyDown(e, 'muscle')}
-        />
-      </svg>
+    <div className="panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ textAlign: 'center' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: '600', color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
+          Health Overview
+        </h2>
+        <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>
+          {personId} • {date}
+        </p>
+      </div>
+      
+      <div className="hologram-body">
+        <div className="silhouette">
+          <svg viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="holoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="var(--holo-base)" stopOpacity="0.3"/>
+                <stop offset="50%" stopColor="var(--holo-bright)" stopOpacity="0.6"/>
+                <stop offset="100%" stopColor="var(--holo-base)" stopOpacity="0.3"/>
+              </linearGradient>
+            </defs>
+            
+            {/* Head */}
+            <circle cx="100" cy="40" r="25" fill="url(#holoGrad)" opacity="0.8"/>
+            
+            {/* Body outline */}
+            <path d="M60 65 Q100 85 140 65 L140 250 Q100 270 60 250 Z" fill="url(#holoGrad)" opacity="0.6"/>
+            
+            {/* Brain */}
+            <circle 
+              cx="100" 
+              cy="40" 
+              r="15" 
+              className={getHotspotClass('brain')}
+              onClick={() => handleOrganClick('brain')}
+              onKeyDown={(e) => handleKeyDown(e, 'brain')}
+              tabIndex={0}
+              role="button"
+              aria-label="Brain health"
+            />
+            
+            {/* Heart */}
+            <path 
+              d="M85 80 Q100 70 115 80 Q120 90 115 100 Q100 110 85 100 Q80 90 85 80 Z" 
+              className={getHotspotClass('heart')}
+              onClick={() => handleOrganClick('heart')}
+              onKeyDown={(e) => handleKeyDown(e, 'heart')}
+              tabIndex={0}
+              role="button"
+              aria-label="Heart health"
+            />
+            
+            {/* Gut */}
+            <ellipse 
+              cx="100" 
+              cy="160" 
+              rx="25" 
+              ry="15" 
+              className={getHotspotClass('gut')}
+              onClick={() => handleOrganClick('gut')}
+              onKeyDown={(e) => handleKeyDown(e, 'gut')}
+              tabIndex={0}
+              role="button"
+              aria-label="Gut health"
+            />
+            
+            {/* Muscle */}
+            <path 
+              d="M70 200 Q100 220 130 200 L130 240 Q100 260 70 240 Z" 
+              className={getHotspotClass('muscle')}
+              onClick={() => handleOrganClick('muscle')}
+              onKeyDown={(e) => handleKeyDown(e, 'muscle')}
+              tabIndex={0}
+              role="button"
+              aria-label="Muscle health"
+            />
+          </svg>
+          <div className="scanlines"></div>
+        </div>
+      </div>
+      
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
+        {(['heart', 'brain', 'gut', 'muscle'] as Organ[]).map((organ) => {
+          const insight = insights[organ];
+          const band = insight?.band || 'amber';
+          return (
+            <div key={organ} style={{ textAlign: 'center' }}>
+              <div 
+                className={`band band--${band}`}
+                style={{ marginBottom: '4px' }}
+              >
+                {band.toUpperCase()}
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'capitalize' }}>
+                {organ}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,93 +1,86 @@
 # Development Guide
 
-## Getting Started
+## Quick Start
 
-### Prerequisites
-- Python 3.11+ with virtual environment support
-- Node.js 18+ (via nvm or system install)
-- npm (for dependency installation)
+Follow these 5 steps to get the Sentient Health Monitor running locally:
 
-### Quick Start
-
-#### Start API Server
+### 1. Kill any existing processes on port 8000
 ```bash
-make api
+make kill PORT=8000
 ```
-- Starts FastAPI server on http://localhost:8000
-- API docs: http://localhost:8000/docs
-- Auto-reloads on code changes
 
-#### Start Web App
+### 2. Start the API server
+```bash
+make api PORT=8000
+```
+Then open http://127.0.0.1:8000/docs and confirm these endpoints exist:
+- `/v1/debug/day`
+- `/v1/insights/all` 
+- `/v1/insights/batch`
+
+### 3. Seed test data
+```bash
+make seed PERSON=U001 DATE=2025-08-16 PORT=8000
+```
+
+### 4. Verify data was ingested
+```bash
+curl "http://127.0.0.1:8000/v1/debug/day?person_id=U001&date=2025-08-16"
+```
+
+### 5. Start the web interface
 ```bash
 make web
 ```
-- Starts Vite dev server on http://localhost:5173
-- Auto-reloads on code changes
-
-#### Start Both (with tmux)
-```bash
-make up
-```
-- Opens both servers in a tmux session
-- Requires tmux to be installed
-
-### Manual Commands
-
-If you prefer to run commands directly:
-
-```bash
-# API
-bash scripts/dev_api.sh
-
-# Web
-bash scripts/dev_web.sh
-```
+Then set Person=U001, Date=2025-08-16, and click Refresh.
 
 ## Troubleshooting
 
-### Port Conflicts
-- **Port 8000**: API server - check if another service is using it
-- **Port 5173**: Web server - Vite will automatically find an available port
+### Common Issues
 
-### Node.js Issues
-- Scripts automatically detect Node.js from nvm or system install
-- If you get "Node.js not found", install via:
-  - nvm: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash`
-  - Or download from https://nodejs.org/
+**"Not Found" errors:**
+- Restart the API server with `make kill PORT=8000 && make api PORT=8000`
+- Check that the seed script completed successfully
+- Verify the person_id and date match what was seeded
 
-### Python Virtual Environment
-- API script expects `.venv` in `services/ingest/`
-- If missing: `cd services/ingest && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+**UI shows "—" instead of scores:**
+- Check API health: `curl http://127.0.0.1:8000/v1/health`
+- Verify `.env.local` has `VITE_API_BASE=http://127.0.0.1:8000`
+- Check browser console for network errors
 
-### Dependencies
-- **API**: Automatically uses venv and requirements.txt
-- **Web**: Automatically runs `npm install` if node_modules missing
+**Port already in use:**
+- Use `make kill PORT=8000` to free the port
+- Or use a different port: `make api PORT=8001`
 
-### Shell Issues
-- Scripts use `/bin/bash` to avoid zsh configuration problems
-- VSCode tasks configured to use bash explicitly
-- No need to source ~/.zshrc or nvm manually
+**Zsh quoting issues:**
+- Quote URLs in zsh: `curl "http://127.0.0.1:8000/v1/health"`
 
-## Project Structure
+### API Endpoints
 
+The API provides these key endpoints:
+
+- `GET /v1/health` - API health check
+- `POST /v1/ingest` - Ingest data points
+- `GET /v1/features/daily` - Daily feature computation
+- `GET /v1/debug/day` - Debug data for a specific day
+- `GET /v1/insights/{organ}` - Organ-specific insights with fallback support
+- `GET /v1/insights/all` - All organ insights with fallback support
+- `GET /v1/insights/batch` - Batch insights for date ranges
+- `POST /v1/fuse` - Fuse readiness scoring
+
+### Data Flow
+
+1. **Ingest**: Raw data points posted to `/v1/ingest`
+2. **Features**: Daily features computed from ingested data
+3. **Scoring**: Organ-specific scores and insights generated
+4. **Fallback**: Missing data returns amber fallback insights when `fallback=true`
+
+### Environment Variables
+
+Web app requires:
+- `VITE_API_BASE` - API server URL (default: http://127.0.0.1:8000)
+
+Create `.env.local` in `apps/web/` if needed:
 ```
-internal-data-streaming/
-├── services/ingest/     # FastAPI backend
-│   ├── app/            # Application code
-│   ├── tests/          # Test suite
-│   └── .venv/          # Python virtual environment
-├── apps/web/           # React/Vite frontend
-│   ├── src/            # Source code
-│   └── node_modules/   # Dependencies
-├── scripts/            # Development scripts
-│   ├── dev_api.sh      # API server script
-│   └── dev_web.sh      # Web server script
-└── Makefile            # Development commands
+VITE_API_BASE=http://127.0.0.1:8000
 ```
-
-## Logs and Output
-
-- **API logs**: Displayed in terminal running `make api`
-- **Web logs**: Displayed in terminal running `make web`
-- **Build errors**: Check terminal output for detailed error messages
-- **API errors**: Check http://localhost:8000/docs for endpoint testing
