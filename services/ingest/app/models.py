@@ -15,6 +15,12 @@ class SignalType(str, enum.Enum):
     PRS_SLEEP = "PRS_SLEEP"
     RNA_INFLAMMATION_SCORE = "RNA_INFLAMMATION_SCORE"
 
+class Organ(str, enum.Enum):
+    heart = "heart"
+    brain = "brain"
+    gut = "gut"
+    muscle = "muscle"
+
 class DataPoint(BaseModel):
     person_id: str = Field(min_length=1)
     timestamp: datetime
