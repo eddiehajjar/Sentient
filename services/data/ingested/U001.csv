@@ -1,0 +1,5 @@
+person_id,timestamp,signal_type,value,unit,source,provenance,notes
+U001,2025-08-14T08:00:00+00:00,HRV_RMSSD,54.0,ms,WHOOP,whoop_v2,
+U001,2025-08-14T23:10:00+00:00,SLEEP_EFFICIENCY,0.92,ratio,WHOOP,whoop_v2,
+U001,2025-08-14T08:00:00+00:00,FOO,1.0,x,sim,sim_v1,
+U001,2025-08-14T08:00:00+00:00,HRV_RMSSD,54.0,,sim,sim_v1,
