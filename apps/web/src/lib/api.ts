@@ -1,9 +1,10 @@
 export type Organ = 'heart' | 'brain' | 'gut' | 'muscle';
+export type Band = 'green' | 'amber' | 'red';
 
 export interface Insight {
   organ: Organ;
-  score: number;
-  band: 'green' | 'amber' | 'red';
+  score: number | null;
+  band: Band | null;
   drivers: string[];
   action: string;
   why: string;
@@ -70,51 +71,30 @@ export async function getAllInsights(
   personId: string,
   date: string
 ): Promise<Record<Organ, Insight>> {
-  const organs: Organ[] = ['heart', 'brain', 'gut', 'muscle'];
-  const results: Record<Organ, Insight> = {} as Record<Organ, Insight>;
-  
-  // Fetch all organs in parallel, but handle individual failures gracefully
-  const promises = organs.map(async (organ) => {
-    try {
-      const insight = await getOrganInsight(organ, personId, date);
-      return { organ, insight, error: null };
-    } catch (error) {
-      console.error(`[Sentient] Failed to fetch ${organ}:`, error);
-      return { 
-        organ, 
-        insight: null, 
-        error: error instanceof Error ? error.message : 'Unknown error' 
-      };
-    }
-  });
-  
-  const responses = await Promise.all(promises);
-  
-  for (const { organ, insight, error } of responses) {
-    if (insight) {
-      results[organ] = insight;
-    } else {
-      // Create a fallback insight for failed organs
-      results[organ] = {
-        organ,
-        score: NaN,
-        band: 'amber',
-        drivers: [`Error fetching ${organ} insight`],
-        action: 'Check connection',
-        why: `Failed to load ${organ} data: ${error}`
-      };
-    }
-  }
-  
-  return results;
+  const base = import.meta.env.VITE_API_BASE;
+  const url = `${base}/v1/insights/all?person_id=${encodeURIComponent(personId)}&date=${date}&fallback=true`;
+  const r = await fetch(url, { signal: (AbortSignal as any).timeout?.(10000) ?? undefined });
+  if (!r.ok) throw new Error(`all insights ${r.status}`);
+  const j = await r.json();
+  return j.organs as Record<Organ, Insight>;
 }
 
 export async function checkApiHealth(): Promise<boolean> {
   try {
-    const response = await safeFetch(`${API_BASE}/v1/health`);
+    const base = import.meta.env.VITE_API_BASE;
+    const response = await fetch(`${base}/v1/health`, { signal: (AbortSignal as any).timeout?.(5000) ?? undefined });
     return response.ok;
   } catch (error) {
     console.error('[Sentient] API health check failed:', error);
     return false;
   }
+}
+
+export async function getBatchInsights(personId: string, start: string, end: string): Promise<Array<{date: string; heart: {band: Band|null}; brain: {band: Band|null}; gut: {band: Band|null}; muscle: {band: Band|null}}>> {
+  const base = import.meta.env.VITE_API_BASE;
+  const url = `${base}/v1/insights/batch?person_id=${encodeURIComponent(personId)}&start=${start}&end=${end}`;
+  const r = await fetch(url, { signal: (AbortSignal as any).timeout?.(10000) ?? undefined });
+  if (!r.ok) throw new Error(`batch insights ${r.status}`);
+  const j = await r.json();
+  return j.days || [];
 }
