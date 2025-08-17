@@ -5,6 +5,7 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "ingest"
 INGEST_SINK = DATA_DIR / "ingest.jsonl"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+
 def iter_ingest_rows():
     if not INGEST_SINK.exists():
         return
@@ -14,9 +15,11 @@ def iter_ingest_rows():
             if line:
                 yield json.loads(line)
 
+
 def load_points_for_day(person_id: str, date):
     """Load all data points for a specific person and date."""
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     points = []
     for row in iter_ingest_rows():
         if row.get("person_id") == person_id:
