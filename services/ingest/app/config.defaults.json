@@ -1,0 +1,10 @@
+{
+  "thresholds": {
+    "HRV_LOW": 45,
+    "HRV_HIGH": 65,
+    "SLEEP_GOOD": 0.9,
+    "SLEEP_OK": 0.8,
+    "TEMP_FEVER": 38.0,
+    "LOAD_HIGH": 900
+  }
+}

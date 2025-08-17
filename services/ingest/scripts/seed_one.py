@@ -3,7 +3,6 @@
 Seed script to generate and post baseline + target day data.
 """
 import argparse
-import json
 import requests
 from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any

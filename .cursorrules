@@ -5,3 +5,16 @@
 - Use Pydantic models with type hints.
 - Update docs/API.md if endpoints change.
 - Never include secrets; use .env.example.
+
+# Output rules
+- No meta commentary (e.g., “let me check…”). Get to the point.
+- When inspecting code, list results as: "<path>: <signature>" one per line.
+- For edits, return a unified diff only (no prose). If no changes, say: "NO CHANGES".
+- If unsure, ask ONE clarifying question.
+
+# Constraints
+- TypeScript: use type-only imports (verbatimModuleSyntax).
+- Do not modify files outside the ones I list in the prompt.
+
+- Do not modify files outside ios/* and docs/README_iOS_SETUP.md for the iOS prompt.
+- Return unified diffs only; if no changes, reply "NO CHANGES".
