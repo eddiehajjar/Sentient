@@ -1,0 +1,150 @@
+from datetime import date
+from typing import Dict, Any
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from io import BytesIO
+
+
+def generate_pdf(person_id: str, report_date: date, insights: Dict[str, Any]) -> bytes:
+    """
+    Generate a PDF health report for a person and date.
+
+    Args:
+        person_id: The person ID
+        report_date: The date for the report
+        insights: Dictionary of organ insights
+
+    Returns:
+        PDF data as bytes
+    """
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+    story = []
+
+    # Get styles
+    styles = getSampleStyleSheet()
+
+    # Create custom styles
+    title_style = ParagraphStyle(
+        "CustomTitle", parent=styles["Heading1"], fontSize=18, spaceAfter=20, alignment=TA_CENTER
+    )
+
+    subtitle_style = ParagraphStyle(
+        "CustomSubtitle", parent=styles["Heading2"], fontSize=14, spaceAfter=15, alignment=TA_CENTER
+    )
+
+    organ_title_style = ParagraphStyle(
+        "OrganTitle", parent=styles["Heading3"], fontSize=12, spaceAfter=8
+    )
+
+    # Header
+    story.append(Paragraph("Sentient Health Report", title_style))
+    story.append(Paragraph(f"Person ID: {person_id} | Date: {report_date}", subtitle_style))
+    story.append(Spacer(1, 20))
+
+    # Organ panels
+    organs = ["heart", "brain", "gut", "muscle"]
+    organ_data = []
+
+    for organ in organs:
+        insight = insights.get(organ, {})
+
+        # Extract data with fallbacks
+        score = insight.get("score", "—")
+        if isinstance(score, (int, float)):
+            score = f"{int(score)}"
+
+        band = insight.get("band", "Unknown")
+        if band:
+            band = band.upper()
+
+        action = insight.get("action", "No action recommended")
+        drivers = insight.get("drivers", [])
+        drivers_text = ", ".join(drivers[:3]) if drivers else "No drivers identified"
+
+        # Create organ panel
+        organ_data.append([Paragraph(f"<b>{organ.title()}</b>", organ_title_style), "", ""])
+
+        # Score and band row
+        score_text = f"Score: {score}/100"
+        band_text = f"Status: {band}"
+
+        organ_data.append([score_text, band_text, ""])
+
+        # Action row
+        organ_data.append([f"<b>Action:</b> {action}", "", ""])
+
+        # Drivers row
+        organ_data.append([f"<b>Key Drivers:</b> {drivers_text}", "", ""])
+
+        # Add spacing between organs
+        organ_data.append(["", "", ""])
+
+    # Create table
+    table = Table(organ_data, colWidths=[2.5 * inch, 2.5 * inch, 1 * inch])
+
+    # Style the table
+    table_style = TableStyle(
+        [
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 0), (-1, -1), 10),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+            ("BACKGROUND", (0, 4), (-1, 4), colors.lightgrey),
+            ("BACKGROUND", (0, 8), (-1, 8), colors.lightgrey),
+            ("BACKGROUND", (0, 12), (-1, 12), colors.lightgrey),
+        ]
+    )
+
+    table.setStyle(table_style)
+    story.append(table)
+    story.append(Spacer(1, 20))
+
+    # Legend
+    legend_data = [
+        ["Status Legend", "", ""],
+        ["Green", "Optimal health", "Continue current habits"],
+        ["Amber", "Moderate stress", "Consider lifestyle adjustments"],
+        ["Red", "High stress", "Immediate attention recommended"],
+    ]
+
+    legend_table = Table(legend_data, colWidths=[1.5 * inch, 2.5 * inch, 2 * inch])
+    legend_style = TableStyle(
+        [
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+            ("BACKGROUND", (1, 1), (1, 1), colors.lightgreen),
+            ("BACKGROUND", (1, 2), (1, 2), colors.lightyellow),
+            ("BACKGROUND", (1, 3), (1, 3), colors.lightcoral),
+        ]
+    )
+
+    legend_table.setStyle(legend_style)
+    story.append(legend_table)
+    story.append(Spacer(1, 20))
+
+    # Footer
+    footer_style = ParagraphStyle(
+        "Footer", parent=styles["Normal"], fontSize=8, alignment=TA_CENTER, textColor=colors.grey
+    )
+
+    story.append(Paragraph(f"Generated by Sentient Health Monitor on {date.today()}", footer_style))
+
+    # Build PDF
+    doc.build(story)
+    buffer.seek(0)
+    return buffer.getvalue()
