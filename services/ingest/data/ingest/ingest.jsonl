@@ -16,3 +16,13 @@
 {"person_id": "UORG", "timestamp": "2025-08-06T10:00:00Z", "signal_type": "SLEEP_EFFICIENCY", "value": 0.92, "unit": "ratio", "source": "test", "provenance": "test", "notes": null}
 {"person_id": "UORG", "timestamp": "2025-08-06T11:00:00Z", "signal_type": "SKIN_TEMP", "value": 36.7, "unit": "C", "source": "test", "provenance": "test", "notes": null}
 {"person_id": "UORG", "timestamp": "2025-08-06T12:00:00Z", "signal_type": "ACTIVITY_LOAD", "value": 650.0, "unit": "au", "source": "test", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:00Z", "signal_type": "RESTING_HR", "value": 58.0, "unit": "bpm", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:10Z", "signal_type": "HRV_RMSSD", "value": 62.0, "unit": "ms", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:20Z", "signal_type": "SKIN_TEMP", "value": 36.6, "unit": "C", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:30Z", "signal_type": "SLEEP_EFFICIENCY", "value": 0.92, "unit": "ratio", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:40Z", "signal_type": "ACTIVITY_LOAD", "value": 350.0, "unit": "a.u.", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:00Z", "signal_type": "RESTING_HR", "value": 58.0, "unit": "bpm", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:10Z", "signal_type": "HRV_RMSSD", "value": 62.0, "unit": "ms", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:20Z", "signal_type": "SKIN_TEMP", "value": 36.6, "unit": "C", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:30Z", "signal_type": "SLEEP_EFFICIENCY", "value": 0.92, "unit": "ratio", "source": "sim", "provenance": "test", "notes": null}
+{"person_id": "demo", "timestamp": "2025-08-17T09:00:40Z", "signal_type": "ACTIVITY_LOAD", "value": 350.0, "unit": "a.u.", "source": "sim", "provenance": "test", "notes": null}
