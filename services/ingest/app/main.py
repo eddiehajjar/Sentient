@@ -352,6 +352,14 @@ def create_app() -> FastAPI:
         cfg = load_config()
         return {"ok": True, "loaded_keys": list(cfg.keys())}
 
+    @app.get("/v1/version")
+    def version():
+        return {
+            "service": "ingest",
+            "model_version": MODEL_VERSION,
+            "commit": os.environ.get("COMMIT_SHA"),
+        }
+
     return app
 
 
