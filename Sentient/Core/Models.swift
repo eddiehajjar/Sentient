@@ -34,10 +34,11 @@ struct InsightsAllWrapper: Codable { let items: [Insight] }
 
 // MARK: - Vitals (SSE)
 
-struct VitalsEvent: Codable {
+struct VitalsEvent: Codable, Identifiable {
+    var id: UUID = UUID()
+    let hr_bpm: Double
+    let rr_ms: Double
     let ts: Date
-    let hr_bpm: Int
-    let rr_ms: Int
 }
 
 // MARK: - Ingest / Export models
