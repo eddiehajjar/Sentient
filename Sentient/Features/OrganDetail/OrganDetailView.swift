@@ -38,7 +38,7 @@ struct OrganDetailView: View {
                     token: state.token,
                     organ: organ,
                     personID: state.personID,
-                    date: APIDate.today()
+                    date: APIDate.todayUTC()
                 )
             } catch {
                 self.error = error.localizedDescription
