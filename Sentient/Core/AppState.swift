@@ -4,10 +4,10 @@ import Combine
 @MainActor
 final class AppState: ObservableObject {
 
-    // MARK: - Stored keys
+    // MARK: - Persisted keys
     private let kBaseURL = "sentient.baseURL"
-    private let kToken = "sentient.token"
-    private let kPerson = "sentient.person"
+    private let kToken   = "sentient.token"
+    private let kPerson  = "sentient.person"
 
     // MARK: - Configurable settings
     @Published var baseURL: URL = {
@@ -30,35 +30,30 @@ final class AppState: ObservableObject {
     @Published var vitals: [VitalsEvent] = []
     @Published var exportPoints: [DataPoint] = []
 
-    private let api = APIClient()
+    let api = APIClient()
     private let eventSource = EventSource()
     private var streamTask: Task<Void, Never>? = nil
     private let vitalsMax = 256
 
-    override init() {
-        super.init()
+    // MARK: - Init (NO override/super)
+    
+    init() {
         // Persist on change
         Task { @MainActor in
-            for await _ in $baseURL.values { UserDefaults.standard.set(self.baseURL.absoluteString, forKey: self.kBaseURL) }
+            for await _ in $baseURL.values {
+                UserDefaults.standard.set(self.baseURL.absoluteString, forKey: "sentient.baseURL")
+            }
         }
         Task { @MainActor in
-            for await _ in $token.values { UserDefaults.standard.set(self.token, forKey: self.kToken) }
+            for await _ in $token.values {
+                UserDefaults.standard.set(self.token, forKey: "sentient.token")
+            }
         }
         Task { @MainActor in
-            for await _ in $personID.values { UserDefaults.standard.set(self.personID, forKey: self.kPerson) }
+            for await _ in $personID.values {
+                UserDefaults.standard.set(self.personID, forKey: "sentient.person")
+            }
         }
-    }
-
-    // MARK: - Utilities
-    private func jsonDecoder() -> JSONDecoder {
-        let d = JSONDecoder()
-        d.dateDecodingStrategy = .iso8601
-        return d
-    }
-    private func jsonEncoder() -> JSONEncoder {
-        let e = JSONEncoder()
-        e.dateEncodingStrategy = .iso8601
-        return e
     }
 
     // MARK: - Refresh insights
@@ -71,9 +66,7 @@ final class AppState: ObservableObject {
                 date: APIDate.todayUTC()
             )
             insights = all
-        } catch {
-            print("⚠️ Failed to fetch insights: \(error)")
-        }
+        } catch { print("⚠️ Failed to fetch insights: \(error)") }
     }
 
     // MARK: - Explain one organ
@@ -87,9 +80,7 @@ final class AppState: ObservableObject {
                 date: APIDate.todayUTC()
             )
             selectedInsight = res
-        } catch {
-            print("⚠️ Failed to explain organ: \(error)")
-        }
+        } catch { print("⚠️ Failed to explain organ: \(error)") }
     }
 
     // MARK: - Export a day
@@ -101,70 +92,37 @@ final class AppState: ObservableObject {
                 date: APIDate.todayUTC()
             )
             exportPoints = pts
-        } catch {
-            print("⚠️ Export failed: \(error)")
-        }
+        } catch { print("⚠️ Export failed: \(error)") }
     }
 
     // MARK: - Ingest helpers
-    /// Ingest already-typed points
     func ingest(points: [DataPoint]) async -> Result<IngestResponse, Error> {
-        do {
-            let res = try await api.ingest(baseURL: baseURL, token: token, points: points)
-            return .success(res)
-        } catch {
-            return .failure(error)
-        }
+        do { return .success(try await api.ingest(baseURL: baseURL, token: token, points: points)) }
+        catch { return .failure(error) }
     }
 
-    /// Build demo points from DemoDataService payload and ingest them.
-    /// Returns the number of accepted points on success.
     func ingestDemo() async -> Result<Int, Error> {
         do {
-            // 1) Get demo dictionaries
             let dicts = DemoDataService.samplePayload()
-
-            // 2) Serialize to JSON and decode into [DataPoint]
             let data = try JSONSerialization.data(withJSONObject: dicts, options: [])
-            var points = try jsonDecoder().decode([DataPoint].self, from: data)
-
-            // 3) Adjust person_id to current state
-            points = points.map {
-                DataPoint(
-                    person_id: self.personID,
-                    timestamp: $0.timestamp,
-                    signal_type: $0.signal_type,
-                    value: $0.value,
-                    unit: $0.unit,
-                    source: $0.source,
-                    provenance: $0.provenance
-                )
-            }
-
-            // 4) POST to /v1/ingest
+            var points = try JSONDecoder.iso8601.decode([DataPoint].self, from: data)
+            points = points.map { DataPoint(person_id: self.personID, timestamp: $0.timestamp, signal_type: $0.signal_type, value: $0.value, unit: $0.unit, source: $0.source, provenance: $0.provenance) }
             let res = try await api.ingest(baseURL: baseURL, token: token, points: points)
             return .success(res.accepted)
-        } catch {
-            return .failure(error)
-        }
+        } catch { return .failure(error) }
     }
 
     // MARK: - Stream vitals with auto-reconnect
     func startStreamingVitals() {
-        stopStreamingVitals() // ensure only one streamer
+        stopStreamingVitals()
         vitals.removeAll(keepingCapacity: true)
-
         streamTask = Task { [weak self] in
             guard let self = self else { return }
             var attempt = 0
             while !Task.isCancelled {
                 do {
-                    attempt = 0 // reset on successful connect
-                    for try await evt in self.eventSource.vitalsStream(
-                        baseURL: self.baseURL,
-                        token: self.token,
-                        personID: self.personID
-                    ) {
+                    attempt = 0
+                    for try await evt in self.eventSource.vitalsStream(baseURL: self.baseURL, token: self.token, personID: self.personID) {
                         guard !Task.isCancelled else { break }
                         await MainActor.run {
                             self.vitals.append(evt)
@@ -173,10 +131,8 @@ final class AppState: ObservableObject {
                             }
                         }
                     }
-                    // stream ended normally — small delay then reconnect
                     try await Task.sleep(nanoseconds: 300_000_000)
                 } catch {
-                    // backoff with cap (0.5s, 1s, 2s, 4s, max 5s)
                     attempt += 1
                     let delay = min(5.0, pow(2.0, Double(attempt)) * 0.5)
                     print("⚠️ SSE error: \(error). Reconnecting in \(delay)s…")
@@ -189,5 +145,13 @@ final class AppState: ObservableObject {
     func stopStreamingVitals() {
         streamTask?.cancel()
         streamTask = nil
+    }
+}
+
+private extension JSONDecoder {
+    static var iso8601: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
     }
 }

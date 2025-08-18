@@ -1,11 +1,10 @@
 import Foundation
 
-public final class EventSource {
+final class EventSource {
 
-    public init() {}
+    init() {}
 
-    /// Streams VitalsEvent from `/v1/vitals/stream?person_id=...`
-    public func vitalsStream(
+    func vitalsStream(
         baseURL: URL,
         token: String,
         personID: String
@@ -32,8 +31,7 @@ public final class EventSource {
 
                     for try await chunk in bytes {
                         buffer.append(chunk)
-                        // Frames separated by blank line (\n\n)
-                        while let range = buffer.range(of: Data([0x0A, 0x0A])) {
+                        while let range = buffer.range(of: Data([0x0A, 0x0A])) { // \n\n
                             let frame = buffer.subdata(in: 0..<range.lowerBound)
                             buffer.removeSubrange(0..<range.upperBound)
 
