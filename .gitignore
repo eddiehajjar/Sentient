@@ -18,3 +18,11 @@ build/
 .vscode/
 *.sqlite
 *.db
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# R
+.Rhistory

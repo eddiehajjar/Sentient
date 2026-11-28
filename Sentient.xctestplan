@@ -1,0 +1,39 @@
+{
+  "configurations" : [
+    {
+      "id" : "2AA8FA4A-DF00-4B3A-84B9-E6E84DBE6C96",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Sentient.xcodeproj",
+      "identifier" : "27A922F62E534F3F004C654B",
+      "name" : "Sentient"
+    }
+  },
+  "testTargets" : [
+    {
+      "enabled" : false,
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Sentient.xcodeproj",
+        "identifier" : "27A923042E534F40004C654B",
+        "name" : "SentientTests"
+      }
+    },
+    {
+      "enabled" : false,
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Sentient.xcodeproj",
+        "identifier" : "27A9230E2E534F40004C654B",
+        "name" : "SentientUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

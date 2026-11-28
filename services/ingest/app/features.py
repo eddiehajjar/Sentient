@@ -1,5 +1,6 @@
 from __future__ import annotations
 from datetime import datetime, date, time, timezone, timedelta
+from datetime import date as _date  # alias: compute_daily_features takes a param named "date"
 from statistics import mean
 from typing import Dict, Any, List
 from .storage import iter_ingest_rows
