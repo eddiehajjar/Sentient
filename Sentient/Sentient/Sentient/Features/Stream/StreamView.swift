@@ -4,10 +4,10 @@ struct StreamView: View {
     @EnvironmentObject var state: AppState
 
     private var latestHR: Int {
-        state.vitals.last?.hr_bpm ?? 0
+      Int(state.vitals.last?.hr_bpm ?? 0)
     }
     private var latestRR: Int {
-        state.vitals.last?.rr_ms ?? 0
+      Int(state.vitals.last?.rr_ms ?? 0)
     }
     private var latestTS: String {
         guard let ts = state.vitals.last?.ts else { return "—" }

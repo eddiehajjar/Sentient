@@ -7,7 +7,7 @@ interface InsightCardProps {
   error?: string | null;
 }
 
-export function InsightCard({ insight, organ, loading, error }: InsightCardProps) {
+export function InsightCard({ insight, loading, error }: InsightCardProps) {
   if (loading) {
     return (
       <div className="panel" style={{ padding: '24px' }}>

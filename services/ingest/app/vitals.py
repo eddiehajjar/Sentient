@@ -43,7 +43,9 @@ def _sse_iter(person_id: str, limit: Optional[int], interval_ms: int) -> Iterato
         time.sleep(max(10, int(interval_ms)) / 1000.0)
 
 
-def sse_vitals(person_id: str, limit: Optional[int] = None, interval_ms: int = 1000) -> StreamingResponse:
+def sse_vitals(
+    person_id: str, limit: Optional[int] = None, interval_ms: int = 1000
+) -> StreamingResponse:
     # IMPORTANT: return a StreamingResponse over a BYTES ITERATOR (no double wrapping)
     return StreamingResponse(
         _sse_iter(person_id=person_id, limit=limit, interval_ms=interval_ms),

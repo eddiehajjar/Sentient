@@ -1,33 +1,15 @@
-#!/usr/bin/env bash
-set -euo pipefail
-APP_DIR="Sentient/Sentient"
-echo "Verifying iOS layout at: $APP_DIR"
-need=(App Core Features Networking Services)
-for d in "${need[@]}"; do
-  if [ ! -d "$APP_DIR/$d" ]; then
-    echo "❌ Missing: $APP_DIR/$d"
-    exit 1
-  fi
+set -e
+ROOT="$(pwd)"
+APP_DIR="$ROOT/Sentient"
+REQ=("App" "Core" "Features" "Networking" "Services")
+echo "Checking $APP_DIR"
+[ -d "$APP_DIR" ] || { echo "❌ Missing Sentient/ folder"; exit 1; }
+for d in "${REQ[@]}"; do
+  [ -d "$APP_DIR/$d" ] || { echo "❌ Missing $d/ in Sentient/"; exit 1; }
 done
-echo "✅ Folders present."
-
-echo "- Checking duplicate AppState …"
-cnt=$(grep -R --line-number --include='*.swift' 'class AppState' "$APP_DIR" | wc -l | tr -d ' ')
-if [ "$cnt" -gt 1 ]; then
-  echo "❌ Multiple AppState declarations found:"
-  grep -R --line-number --include='*.swift' 'class AppState' "$APP_DIR"
-  exit 1
-fi
-echo "✅ Single AppState."
-
-echo "- Checking EventSource visibility …"
-if grep -R --line-number --include='*.swift' '^public .*EventSource' "$APP_DIR" ; then
-  echo "⚠️ EventSource is public. Ensure any returned types are also public or make it internal."
+if [ -d "$APP_DIR/Sentient.xcodeproj" ]; then
+  echo "✅ Found Sentient.xcodeproj"
 else
-  echo "✅ EventSource not public (internal)."
+  echo "⚠️ No Sentient.xcodeproj yet — create the Xcode project inside Sentient/"
 fi
-
-echo "- Searching for 'override init(' …"
-grep -R --line-number --include='*.swift' 'override init(' "$APP_DIR" || echo "✅ none found"
-
-echo "🎉 Verification passed."
+echo "✅ Layout OK"

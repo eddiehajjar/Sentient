@@ -51,7 +51,7 @@ def test_ingest_rejects_unknown_signal():
 
 
 def test_ingest_rejects_nan_value():
-    body = [
+    _body = [
         {
             "person_id": "U001",
             "timestamp": "2025-08-14T08:00:00Z",
