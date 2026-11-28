@@ -20,7 +20,7 @@ jobs:
       - name: Install deps
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r services/ingest/requirements.txt
+          python -m pip install -r services/ingest/requirements.txt pytest
       - name: Lint (ruff)
         run: ruff check services/ingest
       - name: Format check (black)
